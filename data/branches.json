@@ -1,0 +1,29 @@
+[
+  {
+    "id": "thillai-nagar",
+    "name": "Thillai Nagar (Main)",
+    "address": "D/6/2, 24 Street, 80 Adi Road 10th Cross, Thillai Nagar, Trichy - 620018",
+    "phones": ["94420 11272", "90924 13316", "97894 70386", "87789 40950"],
+    "landline": "0431-3156567",
+    "timings": "10:30 AM - 4:00 PM, 7:00 PM - 9:15 PM",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=J+Curry+House+Thillai+Nagar+Trichy"
+  },
+  {
+    "id": "shanmuga-nagar",
+    "name": "Shanmuga Nagar",
+    "address": "TODO",
+    "phones": ["TODO"],
+    "landline": "",
+    "timings": "TODO",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=J+Curry+House+Shanmuga+Nagar+Trichy"
+  },
+  {
+    "id": "kesavan-nagar",
+    "name": "Kesavan Nagar",
+    "address": "TODO (Google shows Pensioner Colony, Kesavan Nagar)",
+    "phones": ["87789 40950"],
+    "landline": "",
+    "timings": "TODO",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=J+Curry+House+Kesavan+Nagar+Trichy"
+  }
+]

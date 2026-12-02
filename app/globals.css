@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --bg-masala: #120907;
+  --fg-cream: #fff8f0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-jakarta), var(--font-tamil), sans-serif;
+  background-color: #120907;
+  color: #fff8f0;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-playfair), var(--font-tamil), serif;
+}
+
+.font-tamil {
+  font-family: var(--font-tamil), sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #120907;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8f1d14;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f5b800;
+}

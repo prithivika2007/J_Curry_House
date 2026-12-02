@@ -1,0 +1,19 @@
+[
+  { "category": "Kulambu", "items": [
+    { "name": "Mutton Kulambu", "price": 0 },
+    { "name": "Chicken Kulambu", "price": 0 },
+    { "name": "Nattu Kozhi Kulambu", "price": 0 },
+    { "name": "Viral Meen Kulambu", "price": 0 },
+    { "name": "Karuvattu Kulambu", "price": 0 }
+  ]},
+  { "category": "Seafood", "items": [
+    { "name": "Nandu Gravy (Crab)", "price": 0 },
+    { "name": "Iraal Thokku (Prawns)", "price": 0 }
+  ]},
+  { "category": "Veg Sides", "items": [
+    { "name": "Sambar", "price": 0 },
+    { "name": "Vatha Kulambu", "price": 0 },
+    { "name": "Kootu", "price": 0 },
+    { "name": "Poriyal", "price": 0 }
+  ]}
+]

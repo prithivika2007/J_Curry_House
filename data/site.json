@@ -1,0 +1,9 @@
+{
+  "name": "J Curry House",
+  "tagline": "Curry that feels like home",
+  "signature": "Crab & Prawns Masala",
+  "todaySpecial": { "name": "Nattu Kozhi Kulambu", "price": 0, "note": "TODO: owner updates daily" },
+  "bookingOffer": "Book through our website and get an extra offer! (TODO: exact wording)",
+  "communityLink": "https://chat.whatsapp.com/TODO",
+  "communityText": "Join our WhatsApp community for hourly offers and 5% off on orders above ₹400!"
+}
