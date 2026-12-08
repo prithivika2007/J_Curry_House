@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -11,7 +12,7 @@ const playfair = Playfair_Display({
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const notoTamil = Noto_Sans_Tamil({
@@ -21,9 +22,9 @@ const notoTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "J Curry House | ஜெ குழம்பு கடை — Curry That Feels Like Home",
+  title: "J Curry House — Curry That Feels Like Home",
   description:
-    "Authentic homestyle Tamil curries, Signature Nandu (Crab) Masala & Eral (Prawns) Thokku in Trichy. Order takeaway directly at counter prices.",
+    "Authentic homestyle curries, Signature Crab Masala & Prawns Thokku in Trichy. Order takeaway or delivery directly.",
 };
 
 export default function RootLayout({
@@ -36,8 +37,8 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${jakarta.variable} ${notoTamil.variable} scroll-smooth`}
     >
-      <body className="bg-[#120907] text-[#FFF8F0] font-sans antialiased selection:bg-[#F5B800] selection:text-[#120907]">
-        {children}
+      <body className="bg-[#FFFDF7] text-[#1C1917] font-sans antialiased selection:bg-[#FFDF00] selection:text-[#B91C1C]">
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

@@ -4,31 +4,31 @@ import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Flame, Plus, Sparkles, Leaf } from "lucide-react";
 import { MENU_ITEMS, MenuItem } from "@/data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface MenuSectionProps {
   onAddToCart: (item: MenuItem) => void;
 }
 
-const CATEGORIES = [
-  "All",
-  "Signature",
-  "Non-Veg Kulambu",
-  "Veg Kulambu & Sides",
-  "Dry & Fry",
-  "Gravy & Masala",
-  "Meals & Combos",
-  "Tiffin & Rice",
+const CATEGORY_LIST = [
+  { key: "All", en: "All", ta: "அனைத்தும்" },
+  { key: "Signature", en: "Signature", ta: "சிறப்பு உணவுகள்" },
+  { key: "Non-Veg Kulambu", en: "Non-Veg Kulambu", ta: "அசைவ குழம்பு" },
+  { key: "Veg Kulambu & Sides", en: "Veg Kulambu & Sides", ta: "சைவ குழம்பு வகைகள்" },
+  { key: "Dry & Fry", en: "Dry & Fry", ta: "வறுவல் வகைகள்" },
+  { key: "Gravy & Masala", en: "Gravy & Masala", ta: "கிரேவி & மசாலா" },
+  { key: "Meals & Combos", en: "Meals & Combos", ta: "சாப்பாடு வகைகள்" },
+  { key: "Tiffin & Rice", en: "Tiffin & Rice", ta: "டிபன் & சாதம்" },
 ] as const;
 
 export default function MenuSection({ onAddToCart }: MenuSectionProps) {
+  const { lang, t } = useLanguage();
+  const taClass = lang === "ta" ? "font-tamil" : "";
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [vegOnly, setVegOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const todaysSpecials = useMemo(
-    () => MENU_ITEMS.filter((item) => item.isTodaySpecial),
-    []
-  );
+  const todaysSpecials = useMemo(() => MENU_ITEMS.filter((item) => item.isTodaySpecial), []);
 
   const filteredMenu = useMemo(() => {
     return MENU_ITEMS.filter((item) => {
@@ -38,29 +38,34 @@ export default function MenuSection({ onAddToCart }: MenuSectionProps) {
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
-        item.tamilName.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q);
+        item.nameTa.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.descriptionTa.toLowerCase().includes(q);
       return matchesCat && matchesVeg && matchesSearch;
     });
   }, [selectedCategory, vegOnly, searchQuery]);
 
   return (
-    <section id="menu" className="py-20 bg-[#170B08] border-y border-white/5">
+    <section id="menu" className="py-20 bg-[#FFF7DF] border-y-2 border-[#FDE047]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        {/* TODAY'S SPECIAL SPOTLIGHT */}
+        {/* TODAY'S SPECIAL */}
         <div id="special" className="scroll-mt-28">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#F5B800] bg-[#F5B800]/10 border border-[#F5B800]/30 px-3 py-1 rounded-full mb-2">
-                <Sparkles className="w-3.5 h-3.5" /> Freshly Prepared Today
+            <div className={taClass}>
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-white bg-[#C81010] px-3.5 py-1.5 rounded-full mb-2 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-[#FFDF00]" />{" "}
+                {t("Today's Special", "இன்றைய சிறப்பு")}
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
-                Today&apos;s <span className="text-[#F5B800]">Kitchen Specials</span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1C1917]">
+                {t("Today's ", "இன்றைய ")}
+                <span className="text-[#C81010]">{t("Specials", "சிறப்பு உணவுகள்")}</span>
               </h2>
             </div>
-            <p className="text-sm text-[#FFF8F0]/70 max-w-md">
-              Hot batches out of the kitchen right now—available for immediate takeaway across all 3
-              Trichy branches.
+            <p className={`text-sm text-[#57534E] max-w-md ${taClass}`}>
+              {t(
+                "Freshly prepared dishes available for takeaway and delivery.",
+                "பார்சல் மற்றும் டெலிவரிக்கு கிடைக்கும் இன்றைய புதிய உணவுகள்."
+              )}
             </p>
           </div>
 
@@ -73,34 +78,33 @@ export default function MenuSection({ onAddToCart }: MenuSectionProps) {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
                 whileHover={{ y: -5 }}
-                className="rounded-2xl bg-gradient-to-br from-[#2A130E] to-[#1A0B08] border border-[#F5B800]/30 p-3.5 flex flex-col justify-between shadow-lg"
+                className="rounded-2xl bg-white border-2 border-[#FDE047] hover:border-[#C81010] p-3.5 flex flex-col justify-between shadow-md transition"
               >
                 <div>
                   <div className="relative h-32 rounded-xl overflow-hidden mb-3">
                     <img
                       src={item.image}
-                      alt={item.name}
+                      alt={t(item.name, item.nameTa)}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-2 left-2 text-[10px] font-extrabold uppercase bg-[#F5B800] text-[#120907] px-2 py-0.5 rounded-full">
-                      Today&apos;s Pick
+                    <span
+                      className={`absolute top-2 left-2 text-[10px] font-extrabold uppercase bg-[#FFDF00] text-[#1C1917] px-2.5 py-0.5 rounded-full shadow ${taClass}`}
+                    >
+                      {t("Today Special", "இன்றைய சிறப்பு")}
                     </span>
                   </div>
-                  <p className="font-tamil text-xs font-semibold text-[#F5B800]">
-                    {item.tamilName}
-                  </p>
-                  <h3 className="font-bold text-sm text-white line-clamp-1">{item.name}</h3>
+                  <h3 className={`font-bold text-sm text-[#1C1917] line-clamp-1 ${taClass}`}>
+                    {t(item.name, item.nameTa)}
+                  </h3>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
-                  <span className="font-extrabold text-base text-[#F5B800]">
-                    ₹{item.directPrice}
-                  </span>
+                <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between">
+                  <span className="font-extrabold text-base text-[#C81010]">₹{item.directPrice}</span>
                   <button
                     onClick={() => onAddToCart(item)}
-                    className="text-xs font-bold bg-[#D92B1C] hover:bg-[#F5B800] hover:text-[#120907] text-white px-3 py-1.5 rounded-full transition cursor-pointer"
+                    className={`text-xs font-extrabold bg-[#C81010] hover:bg-[#FFDF00] text-white hover:text-[#1C1917] px-3 py-1.5 rounded-full transition cursor-pointer ${taClass}`}
                   >
-                    + Add
+                    {t("+ Add", "+ சேர்")}
                   </button>
                 </div>
               </motion.div>
@@ -108,64 +112,65 @@ export default function MenuSection({ onAddToCart }: MenuSectionProps) {
           </div>
         </div>
 
-        {/* FULL DAILY MENU */}
+        {/* DAILY MENU */}
         <div>
-          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-white">
-              Daily Homestyle <span className="text-[#F5B800]">Menu</span>
+          <div className={`text-center max-w-2xl mx-auto mb-10 space-y-2 ${taClass}`}>
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#1C1917]">
+              {t("Daily ", "தினசரி ")}
+              <span className="text-[#C81010]">{t("Menu", "மெனு")}</span>
             </h2>
-            <p className="text-sm text-[#FFF8F0]/75">
-              Compare our direct takeaway prices against food delivery apps—zero inflated margins.
+            <p className="text-sm text-[#57534E]">
+              {t(
+                "Fresh homestyle dishes across all our branches.",
+                "எங்கள் அனைத்து கிளைகளிலும் கிடைக்கும் தினசரி உணவுகள்."
+              )}
             </p>
           </div>
 
-          {/* Search & Veg Filter Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#FFF8F0]/40 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search crab, prawns, sambar, mutton, நண்டு..."
-                className="w-full pl-11 pr-4 py-3 rounded-full bg-[#22100C] border border-white/10 focus:border-[#F5B800] outline-none text-sm text-white placeholder:text-white/40"
+                placeholder={t("Search dishes...", "உணவுகளை தேடுங்கள்...")}
+                className={`w-full pl-11 pr-4 py-3 rounded-full bg-white border-2 border-[#FDE047] focus:border-[#C81010] outline-none text-sm text-[#1C1917] placeholder:text-stone-400 shadow-sm ${taClass}`}
               />
             </div>
 
             <button
               onClick={() => setVegOnly(!vegOnly)}
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-bold border transition cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs font-extrabold border-2 transition cursor-pointer ${taClass} ${
                 vegOnly
-                  ? "bg-emerald-600/20 border-emerald-400 text-emerald-300"
-                  : "bg-[#22100C] border-white/10 text-white/75 hover:border-white/30"
+                  ? "bg-emerald-600 border-emerald-600 text-white shadow"
+                  : "bg-white border-stone-200 text-[#1C1917] hover:border-emerald-600"
               }`}
             >
-              <Leaf className="w-4 h-4 text-emerald-400" />
-              {vegOnly ? "Showing Pure Veg Only" : "Filter: Veg Only"}
+              <Leaf className={`w-4 h-4 ${vegOnly ? "text-white" : "text-emerald-600"}`} />
+              {vegOnly ? t("Veg Only", "சைவம் மட்டும்") : t("Filter: Veg Only", "சைவம் மட்டும்")}
             </button>
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar">
-            {CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
+          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8">
+            {CATEGORY_LIST.map((cat) => {
+              const active = selectedCategory === cat.key;
               return (
                 <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
+                  key={cat.key}
+                  onClick={() => setSelectedCategory(cat.key)}
+                  className={`whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer ${taClass} ${
                     active
-                      ? "bg-[#F5B800] text-[#120907] shadow-lg shadow-[#F5B800]/20"
-                      : "bg-[#22100C] text-[#FFF8F0]/75 hover:text-white border border-white/10"
+                      ? "bg-[#C81010] text-[#FFDF00] shadow-md"
+                      : "bg-white text-[#1C1917] hover:bg-[#FFDF00]/40 border border-stone-200"
                   }`}
                 >
-                  {category}
+                  {t(cat.en, cat.ta)}
                 </button>
               );
             })}
           </div>
 
-          {/* Menu Items Grid */}
           <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence mode="popLayout">
               {filteredMenu.map((item) => (
@@ -176,65 +181,55 @@ export default function MenuSection({ onAddToCart }: MenuSectionProps) {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.25 }}
-                  className="group rounded-2xl bg-[#1F0E0B] border border-white/10 hover:border-[#F5B800]/50 p-4 flex gap-4 transition-all"
+                  className="group rounded-2xl bg-white border-2 border-stone-100 hover:border-[#C81010] p-4 flex gap-4 shadow-sm hover:shadow-lg transition-all"
                 >
-                  {/* Dish Thumbnail */}
                   <div className="relative w-28 h-28 rounded-xl overflow-hidden shrink-0">
                     <img
                       src={item.image}
-                      alt={item.name}
+                      alt={t(item.name, item.nameTa)}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <span
-                      className={`absolute top-1.5 left-1.5 w-4 h-4 rounded-sm bg-black/80 flex items-center justify-center border ${
-                        item.isVeg ? "border-emerald-400" : "border-red-500"
+                      className={`absolute top-1.5 left-1.5 w-4 h-4 rounded-sm bg-white flex items-center justify-center border ${
+                        item.isVeg ? "border-emerald-600" : "border-red-600"
                       }`}
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          item.isVeg ? "bg-emerald-400" : "bg-red-500"
+                          item.isVeg ? "bg-emerald-600" : "bg-red-600"
                         }`}
                       />
                     </span>
                   </div>
 
-                  {/* Dish Info */}
                   <div className="flex-1 flex flex-col justify-between">
-                    <div>
+                    <div className={taClass}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-tamil text-xs font-semibold text-[#F5B800]">
-                          {item.tamilName}
-                        </span>
+                        <h3 className="font-bold text-base text-[#1C1917] leading-snug">
+                          {t(item.name, item.nameTa)}
+                        </h3>
                         {item.spiceLevel === "Spicy" && (
-                          <span className="text-[10px] text-orange-400 flex items-center gap-0.5 font-semibold">
-                            <Flame className="w-3 h-3" /> Spicy
+                          <span className="text-[10px] text-orange-600 flex items-center gap-0.5 font-bold shrink-0">
+                            <Flame className="w-3 h-3" /> {t("Spicy", "காரம்")}
                           </span>
                         )}
                       </div>
-                      <h3 className="font-bold text-base text-white leading-snug">{item.name}</h3>
-                      <p className="text-xs text-[#FFF8F0]/65 line-clamp-2 mt-1">
-                        {item.description}
+                      <p className="text-xs text-[#57534E] line-clamp-2 mt-1">
+                        {t(item.description, item.descriptionTa)}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-white/5">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-lg font-extrabold text-[#F5B800]">
-                          ₹{item.directPrice}
-                        </span>
-                        {item.aggregatorPrice && (
-                          <span className="text-xs line-through text-white/35">
-                            ₹{item.aggregatorPrice}
-                          </span>
-                        )}
-                      </div>
+                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-100">
+                      <span className="text-lg font-extrabold text-[#C81010]">
+                        ₹{item.directPrice}
+                      </span>
 
                       <motion.button
                         whileTap={{ scale: 0.92 }}
                         onClick={() => onAddToCart(item)}
-                        className="inline-flex items-center gap-1 bg-white/10 hover:bg-[#F5B800] text-white hover:text-[#120907] text-xs font-bold px-3 py-1.5 rounded-full transition cursor-pointer"
+                        className={`inline-flex items-center gap-1 bg-[#FFDF00] hover:bg-[#C81010] text-[#1C1917] hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full transition cursor-pointer ${taClass}`}
                       >
-                        <Plus className="w-3.5 h-3.5" /> Add
+                        <Plus className="w-3.5 h-3.5" /> {t("Add", "சேர்")}
                       </motion.button>
                     </div>
                   </div>

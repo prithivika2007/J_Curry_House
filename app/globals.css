@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --bg-masala: #120907;
-  --fg-cream: #fff8f0;
+  --brand-red: #dc2626;
+  --brand-red-dark: #991b1b;
+  --brand-yellow: #ffdf00;
+  --brand-cream: #fffdf7;
 }
 
 html {
@@ -11,8 +13,8 @@ html {
 
 body {
   font-family: var(--font-jakarta), var(--font-tamil), sans-serif;
-  background-color: #120907;
-  color: #fff8f0;
+  background-color: #fffdf7;
+  color: #1c1917;
   overflow-x: hidden;
 }
 
@@ -32,14 +34,14 @@ h3,
 }
 
 ::-webkit-scrollbar-track {
-  background: #120907;
+  background: #fff8e7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #8f1d14;
+  background: #dc2626;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #f5b800;
+  background: #991b1b;
 }

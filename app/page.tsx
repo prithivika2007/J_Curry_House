@@ -47,7 +47,7 @@ export default function HomePage() {
   const totalItems = cart.reduce((sum, entry) => sum + entry.quantity, 0);
 
   return (
-    <main className="min-h-screen bg-[#120907] text-[#FFF8F0]">
+    <main className="min-h-screen bg-[#FFFDF7] text-[#1C1917]">
       <Navbar cartCount={totalItems} onOpenCart={() => setIsCartOpen(true)} />
 
       <HeroSection onOrderNow={() => setIsCartOpen(true)} />
@@ -56,7 +56,7 @@ export default function HomePage() {
 
       <MenuSection onAddToCart={handleAddToCart} />
 
-      <OffersCommunitySection onOpenCart={() => setIsCartOpen(true)} />
+      <OffersCommunitySection />
 
       <BranchesSection onSelectBranchForOrder={handleSelectBranchForOrder} />
 

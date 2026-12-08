@@ -9,12 +9,15 @@ import {
   Trash2,
   ShoppingBag,
   MapPin,
-  Sparkles,
   CheckCircle2,
   Truck,
   Store,
+  Loader2,
 } from "lucide-react";
 import { BRANCHES, MenuItem } from "@/data/restaurantData";
+import { ORDER_CONFIG } from "@/data/orderConfig";
+import { useLanguage } from "@/context/LanguageContext";
+
 
 export interface CartItem {
   item: MenuItem;
@@ -40,26 +43,73 @@ export default function OrderDrawer({
   onUpdateQty,
   onClearCart,
 }: OrderDrawerProps) {
+  const { lang, t } = useLanguage();
+  const taClass = lang === "ta" ? "font-tamil" : "";
   const [orderType, setOrderType] = useState<"Takeaway" | "Delivery">("Takeaway");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [orderSubmitted, setOrderSubmitted] = useState(false);
+    const [customerName, setCustomerName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [notes, setNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [placedOrder, setPlacedOrder] = useState<{ orderId: string; total: number } | null>(null);
 
   const subtotal = cart.reduce((sum, entry) => sum + entry.item.directPrice * entry.quantity, 0);
-  const appTotal = cart.reduce(
-    (sum, entry) => sum + (entry.item.aggregatorPrice || entry.item.directPrice) * entry.quantity,
-    0
-  );
-  const totalSaved = Math.max(0, appTotal - subtotal);
-
+  const deliveryFee =
+    orderType === "Delivery" && subtotal < ORDER_CONFIG.delivery.freeAbove
+      ? ORDER_CONFIG.delivery.fee
+      : 0;
+  const total = subtotal + deliveryFee;
   const selectedBranch = BRANCHES.find((b) => b.id === selectedBranchId) || BRANCHES[0];
 
-  const handleDemoPlaceOrder = () => {
-    setOrderSubmitted(true);
-    setTimeout(() => {
+  const handleClose = () => {
+    setPlacedOrder(null);
+    setError("");
+    onClose();
+  };
+
+  const handlePlaceOrder = async () => {
+    setError("");
+    if (!customerName.trim())
+      return setError(t("Enter your name", "உங்கள் பெயரை உள்ளிடவும்"));
+    if (!/^[6-9]\d{9}$/.test(phone))
+      return setError(t("Enter a valid 10-digit phone number", "சரியான 10 இலக்க தொலைபேசி எண்ணை உள்ளிடவும்"));
+    if (orderType === "Delivery" && !deliveryAddress.trim())
+      return setError(t("Enter delivery address", "டெலிவரி முகவரியை உள்ளிடவும்"));
+    if (subtotal < ORDER_CONFIG.minOrderValue)
+      return setError(`${t("Minimum order is", "குறைந்தபட்ச ஆர்டர்")} ₹${ORDER_CONFIG.minOrderValue}`);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: orderType.toLowerCase(),
+          branchId: selectedBranchId,
+          paymentMethod,
+          customer: {
+            name: customerName,
+            phone,
+            address: deliveryAddress,
+            notes,
+          },
+          items: cart.map(({ item, quantity }) => ({ id: item.id, qty: quantity })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Something went wrong");
+        return;
+      }
+      setPlacedOrder(data);
       onClearCart();
-      setOrderSubmitted(false);
-      onClose();
-    }, 2800);
+    } catch {
+      setError(t("Network error, try again", "நெட்வொர்க் பிழை, மீண்டும் முயற்சிக்கவும்"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -70,8 +120,8 @@ export default function OrderDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50"
+            onClick={handleClose}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
           />
 
           <motion.aside
@@ -79,66 +129,66 @@ export default function OrderDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 280 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#180B09] border-l border-[#F5B800]/30 z-50 flex flex-col shadow-2xl"
+            className={`fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#FFFDF7] text-[#1C1917] border-l-4 border-[#FFDF00] z-50 flex flex-col shadow-2xl ${taClass}`}
           >
-            {/* Header */}
-            <div className="p-5 border-b border-white/10 flex items-center justify-between">
+            <div className="p-5 bg-[#C81010] text-white flex items-center justify-between border-b-2 border-[#FFDF00]">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="w-5 h-5 text-[#F5B800]" />
+                <ShoppingBag className="w-5 h-5 text-[#FFDF00]" />
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white">Your Order Bag</h3>
-                  <p className="text-xs text-[#F5B800]">
-                    No Dine-In • Takeaway & Delivery Available
+                  <h3 className="font-display text-xl font-bold">
+                    {t("Your Order Bag", "உங்கள் ஆர்டர் பை")}
+                  </h3>
+                  <p className="text-xs text-[#FFDF00] font-semibold">
+                    {t("Takeaway & Delivery", "பார்சல் மற்றும் டெலிவரி")}
                   </p>
                 </div>
               </div>
               <button
-                onClick={onClose}
-                className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white cursor-pointer"
+                onClick={handleClose}
+                className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Order Type + Branch Selector */}
-            <div className="p-4 bg-[#22100C] border-b border-white/10 space-y-3">
+            <div className="p-4 bg-[#FFF7DF] border-b border-stone-200 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setOrderType("Takeaway")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                     orderType === "Takeaway"
-                      ? "bg-[#F5B800] text-[#120907] border-[#F5B800]"
-                      : "bg-[#140907] text-white/75 border-white/10"
+                      ? "bg-[#C81010] text-[#FFDF00] border-[#C81010]"
+                      : "bg-white text-[#1C1917] border-stone-200"
                   }`}
                 >
-                  <Store className="w-3.5 h-3.5" /> Takeaway
+                  <Store className="w-3.5 h-3.5" /> {t("Takeaway", "பார்சல்")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setOrderType("Delivery")}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                     orderType === "Delivery"
-                      ? "bg-[#F5B800] text-[#120907] border-[#F5B800]"
-                      : "bg-[#140907] text-white/75 border-white/10"
+                      ? "bg-[#C81010] text-[#FFDF00] border-[#C81010]"
+                      : "bg-white text-[#1C1917] border-stone-200"
                   }`}
                 >
-                  <Truck className="w-3.5 h-3.5" /> Delivery
+                  <Truck className="w-3.5 h-3.5" /> {t("Delivery", "டெலிவரி")}
                 </button>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#F5B800] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" /> Select Kitchen Branch
+                <label className="text-xs font-extrabold uppercase tracking-wider text-[#991B1B] flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5" /> {t("Select Branch", "கிளையை தேர்ந்தெடுக்கவும்")}
                 </label>
                 <select
                   value={selectedBranchId}
                   onChange={(e) => onSelectBranch(e.target.value)}
-                  className="w-full bg-[#140907] border border-[#F5B800]/30 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#F5B800]"
+                  className="w-full bg-white border-2 border-[#FDE047] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#C81010]"
                 >
                   {BRANCHES.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.pincode})
+                      {t(b.name, b.nameTa)}
                     </option>
                   ))}
                 </select>
@@ -149,62 +199,68 @@ export default function OrderDrawer({
                   type="text"
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Enter delivery street / landmark in Trichy..."
-                  className="w-full bg-[#140907] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#F5B800]"
+                  placeholder={t("Enter delivery address...", "டெலிவரி முகவரியை உள்ளிடவும்...")}
+                  className="w-full bg-white border-2 border-stone-200 rounded-xl px-3.5 py-2 text-xs text-[#1C1917] placeholder:text-stone-400 outline-none focus:border-[#C81010]"
                 />
               )}
             </div>
 
-            {/* Cart Body */}
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {orderSubmitted ? (
+                            {placedOrder ? (
                 <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
-                  <CheckCircle2 className="w-16 h-16 text-emerald-400" />
-                  <h4 className="font-display text-2xl font-bold text-white">
-                    {orderType} Preview Ready!
+                  <CheckCircle2 className="w-16 h-16 text-emerald-600" />
+                  <h4 className="font-display text-2xl font-bold text-[#1C1917]">
+                    {t("Order Placed!", "ஆர்டர் செய்யப்பட்டது!")}
                   </h4>
-                  <p className="text-sm text-white/75 max-w-xs">
-                    {orderType} via <strong>{selectedBranch.name}</strong>. Final payment & order
-                    dispatch will be connected once confirmed.
+                  <p className="text-sm font-extrabold text-[#C81010]">
+                    {t("Order ID", "ஆர்டர் எண்")}: {placedOrder.orderId}
                   </p>
+                  <p className="text-sm text-[#57534E] max-w-xs">
+                    {t(selectedBranch.name, selectedBranch.nameTa)} · ₹{placedOrder.total}
+                  </p>
+                  <button
+                    onClick={handleClose}
+                    className="mt-3 px-6 py-3 rounded-full bg-[#C81010] text-[#FFDF00] font-extrabold text-sm cursor-pointer"
+                  >
+                    {t("Done", "முடிந்தது")}
+                  </button>
                 </div>
               ) : cart.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
-                  <ShoppingBag className="w-12 h-12 text-white/20" />
-                  <p className="font-bold text-white/80">Your order bag is empty</p>
-                  <p className="text-xs text-white/55 max-w-xs">
-                    Add Signature Nandu Masala, Eral Thokku, or today&apos;s fresh kulambu items from
-                    the menu!
+                  <ShoppingBag className="w-12 h-12 text-stone-300" />
+                  <p className="font-bold text-[#1C1917]">
+                    {t("Your bag is empty", "உங்கள் பை காலியாக உள்ளது")}
                   </p>
                 </div>
               ) : (
                 cart.map(({ item, quantity }) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#22100C] border border-white/10"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-stone-200 shadow-sm"
                   >
                     <div className="flex items-center gap-3">
                       <img
                         src={item.image}
-                        alt={item.name}
+                        alt={t(item.name, item.nameTa)}
                         className="w-14 h-14 rounded-xl object-cover"
                       />
                       <div>
-                        <p className="font-tamil text-[11px] text-[#F5B800]">{item.tamilName}</p>
-                        <h4 className="font-bold text-sm text-white">{item.name}</h4>
-                        <p className="text-xs font-extrabold text-[#F5B800] mt-0.5">
+                        <h4 className="font-bold text-sm text-[#1C1917]">
+                          {t(item.name, item.nameTa)}
+                        </h4>
+                        <p className="text-xs font-extrabold text-[#C81010] mt-0.5">
                           ₹{item.directPrice * quantity}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-[#140907] rounded-full px-2 py-1 border border-white/10">
+                    <div className="flex items-center gap-2 bg-[#FFF7DF] rounded-full px-2 py-1 border border-[#FDE047]">
                       <button
                         onClick={() => onUpdateQty(item.id, -1)}
-                        className="p-1 text-white/75 hover:text-[#F5B800] cursor-pointer"
+                        className="p-1 text-[#1C1917] hover:text-[#C81010] cursor-pointer"
                       >
                         {quantity === 1 ? (
-                          <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                          <Trash2 className="w-3.5 h-3.5 text-red-600" />
                         ) : (
                           <Minus className="w-3.5 h-3.5" />
                         )}
@@ -212,7 +268,7 @@ export default function OrderDrawer({
                       <span className="text-xs font-extrabold w-4 text-center">{quantity}</span>
                       <button
                         onClick={() => onUpdateQty(item.id, 1)}
-                        className="p-1 text-white/75 hover:text-[#F5B800] cursor-pointer"
+                        className="p-1 text-[#1C1917] hover:text-[#C81010] cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -222,28 +278,83 @@ export default function OrderDrawer({
               )}
             </div>
 
-            {/* Footer Summary */}
-            {cart.length > 0 && !orderSubmitted && (
-              <div className="p-5 border-t border-white/10 bg-[#140806] space-y-4">
-                {totalSaved > 0 && (
-                  <div className="flex items-center justify-between text-xs font-bold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-3.5 py-2 rounded-xl">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" /> Direct Website Savings
-                    </span>
-                    <span>You save ₹{totalSaved}!</span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between text-base font-extrabold">
-                  <span className="text-white/80">Total Payable ({orderType})</span>
-                  <span className="text-2xl text-[#F5B800]">₹{subtotal}</span>
+                        {cart.length > 0 && !placedOrder && (
+              <div className="p-5 border-t border-stone-200 bg-[#FFF7DF] space-y-3 max-h-[60vh] overflow-y-auto">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder={t("Your name", "உங்கள் பெயர்")}
+                    className="w-full bg-white border-2 border-stone-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#C81010]"
+                  />
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                    placeholder={t("Phone number", "தொலைபேசி எண்")}
+                    className="w-full bg-white border-2 border-stone-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#C81010]"
+                  />
                 </div>
 
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={t("Notes (optional)", "குறிப்புகள் (விருப்பம்)")}
+                  className="w-full bg-white border-2 border-stone-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#C81010]"
+                />
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(["cod", "online"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setPaymentMethod(m)}
+                      className={`py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
+                        paymentMethod === m
+                          ? "bg-[#C81010] text-[#FFDF00] border-[#C81010]"
+                          : "bg-white text-[#1C1917] border-stone-200"
+                      }`}
+                    >
+                      {m === "cod"
+                        ? t("Pay at Pickup / COD", "கடையில் / கையில் செலுத்து")
+                        : t("Pay Online", "ஆன்லைனில் செலுத்து")}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="space-y-1 text-sm font-semibold text-[#57534E]">
+                  <div className="flex justify-between">
+                    <span>{t("Subtotal", "கூட்டுத்தொகை")}</span>
+                    <span>₹{subtotal}</span>
+                  </div>
+                  {orderType === "Delivery" && (
+                    <div className="flex justify-between">
+                      <span>{t("Delivery fee", "டெலிவரி கட்டணம்")}</span>
+                      <span>{deliveryFee === 0 ? t("Free", "இலவசம்") : `₹${deliveryFee}`}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-base font-extrabold text-[#1C1917] pt-1">
+                    <span>{t("Total", "மொத்தம்")}</span>
+                    <span className="text-2xl text-[#C81010]">₹{total}</span>
+                  </div>
+                </div>
+
+                {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+
                 <button
-                  onClick={handleDemoPlaceOrder}
-                  className="w-full py-4 rounded-full bg-gradient-to-r from-[#F5B800] to-[#E09F00] text-[#120907] font-extrabold text-sm shadow-xl hover:brightness-105 transition cursor-pointer"
+                  onClick={handlePlaceOrder}
+                  disabled={submitting}
+                  className="w-full py-4 rounded-full bg-[#C81010] hover:bg-[#A30D0D] disabled:opacity-60 text-[#FFDF00] font-extrabold text-sm shadow-lg transition cursor-pointer"
                 >
-                  Proceed to {orderType} Checkout →
+                  {submitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin mx-auto" />
+                  ) : (
+                    <>{t("Place Order", "ஆர்டர் செய்யவும்")} →</>
+                  )}
                 </button>
               </div>
             )}
