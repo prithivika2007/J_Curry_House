@@ -16,11 +16,10 @@ export async function POST(req: Request) {
     return fail("Invalid request");
   }
 
-  const { type, branchId, customer, items, paymentMethod } = body;
+  const { type, branchId, customer, items } = body;
 
   if (type !== "takeaway" && type !== "delivery") return fail("Invalid order type");
   if (!branchId) return fail("Select a branch");
-  if (!C.paymentMethods.includes(paymentMethod)) return fail("Invalid payment method");
   if (!customer?.name?.trim()) return fail("Name is required");
   if (!/^[6-9]\d{9}$/.test(customer?.phone ?? "")) return fail("Enter a valid 10-digit phone number");
   if (type === "delivery" && !customer?.address?.trim()) return fail("Address is required for delivery");
@@ -40,6 +39,7 @@ export async function POST(req: Request) {
 
   const deliveryFee =
     type === "delivery" && subtotal < C.delivery.freeAbove ? C.delivery.fee : 0;
+  const total = subtotal + deliveryFee;
 
   const order: Order = {
     id: "JC-" + randomUUID().slice(0, 6).toUpperCase(),
@@ -56,11 +56,10 @@ export async function POST(req: Request) {
     items: lines,
     subtotal,
     deliveryFee,
-    total: subtotal + deliveryFee,
-    paymentMethod,
+    total,
     paymentStatus: "unpaid",
   };
 
   await createOrder(order);
-  return NextResponse.json({ orderId: order.id, total: order.total }, { status: 201 });
+  return NextResponse.json({ orderId: order.id, total }, { status: 201 });
 }

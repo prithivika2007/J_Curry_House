@@ -129,20 +129,20 @@ export default function HeroSection({ onOrderNow }: HeroSectionProps) {
               <div className="relative rounded-3xl overflow-hidden border-4 border-[#FFDF00] bg-white shadow-2xl">
                 <div className="relative h-80 sm:h-96 overflow-hidden">
                   <motion.img
-                    animate={{ scale: [1, 1.05, 1] }}
-                    transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                    src="https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=80"
-                    alt={t("Signature Crab Masala", "சிறப்பு நண்டு மசாலா")}
-                    className="w-full h-full object-cover"
-                  />
+  animate={{ scale: [1, 1.05, 1] }}
+  transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+  src="/Crab kulambu.png"
+  alt={t("Signature Crab Masala", "சிறப்பு நண்டு மசாலா")}
+  className="w-full h-full object-cover"
+/>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
                   <div className="absolute top-4 left-4 bg-[#FFDF00] border-2 border-white p-1.5 rounded-2xl flex items-center gap-2.5 shadow-lg pr-3.5">
                     <img
-                      src="/logo.png"
-                      alt={t(BRAND_INFO.name, BRAND_INFO.nameTa)}
-                      className="w-11 h-11 rounded-xl object-cover"
-                    />
+  src="/Logo.png"
+  alt={t(BRAND_INFO.name, BRAND_INFO.nameTa)}
+  className="w-11 h-11 rounded-xl object-cover"
+/>
                     <div className={taClass}>
                       <p className="text-[10px] uppercase tracking-wider font-extrabold text-[#B91C1C]">
                         {t("Signature Dishes", "சிறப்பு உணவுகள்")}

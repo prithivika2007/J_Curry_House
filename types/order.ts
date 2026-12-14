@@ -1,8 +1,15 @@
 export type OrderType = "takeaway" | "delivery";
-export type PaymentMethod = "cod" | "online";
+export type PayMethod = "upi" | "card" | "netbanking" | "wallet";
+export type PaymentStatus = "unpaid" | "paid" | "failed";
 export type OrderStatus =
-  | "pending" | "accepted" | "preparing" | "ready"
-  | "out_for_delivery" | "completed" | "rejected" | "cancelled";
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "ready"
+  | "out_for_delivery"
+  | "completed"
+  | "rejected"
+  | "cancelled";
 
 export interface OrderLine {
   id: string;
@@ -22,6 +29,7 @@ export interface Order {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  paymentMethod: PaymentMethod;
-  paymentStatus: "unpaid" | "paid";
+  paymentStatus: PaymentStatus;
+  paymentMethod?: PayMethod;
+  paymentRef?: string;
 }

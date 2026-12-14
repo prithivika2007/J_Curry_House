@@ -13,11 +13,17 @@ import {
   Truck,
   Store,
   Loader2,
+  Smartphone,
+  CreditCard,
+  Landmark,
+  Wallet,
+  ArrowLeft,
+  type LucideIcon,
 } from "lucide-react";
 import { BRANCHES, MenuItem } from "@/data/restaurantData";
 import { ORDER_CONFIG } from "@/data/orderConfig";
 import { useLanguage } from "@/context/LanguageContext";
-
+import type { PayMethod } from "@/types/order";
 
 export interface CartItem {
   item: MenuItem;
@@ -34,6 +40,13 @@ interface OrderDrawerProps {
   onClearCart: () => void;
 }
 
+const PAY_METHODS: { id: PayMethod; icon: LucideIcon; en: string; ta: string; sub: string }[] = [
+  { id: "upi", icon: Smartphone, en: "UPI", ta: "UPI", sub: "GPay, PhonePe, Paytm, BHIM" },
+  { id: "card", icon: CreditCard, en: "Credit / Debit Card", ta: "கிரெடிட் / டெபிட் கார்டு", sub: "Visa, Mastercard, RuPay" },
+  { id: "netbanking", icon: Landmark, en: "Net Banking", ta: "நெட் பேங்கிங்", sub: "All major banks" },
+  { id: "wallet", icon: Wallet, en: "Wallets", ta: "வாலெட்", sub: "Paytm, PhonePe, Amazon Pay" },
+];
+
 export default function OrderDrawer({
   isOpen,
   onClose,
@@ -45,14 +58,18 @@ export default function OrderDrawer({
 }: OrderDrawerProps) {
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
+
   const [orderType, setOrderType] = useState<"Takeaway" | "Delivery">("Takeaway");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-    const [customerName, setCustomerName] = useState("");
+  const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // order created, waiting for payment
+  const [pending, setPending] = useState<{ orderId: string; total: number } | null>(null);
+  const [payMethod, setPayMethod] = useState<PayMethod>("upi");
+  // paid and done
   const [placedOrder, setPlacedOrder] = useState<{ orderId: string; total: number } | null>(null);
 
   const subtotal = cart.reduce((sum, entry) => sum + entry.item.directPrice * entry.quantity, 0);
@@ -65,11 +82,12 @@ export default function OrderDrawer({
 
   const handleClose = () => {
     setPlacedOrder(null);
+    setPending(null);
     setError("");
     onClose();
   };
 
-  const handlePlaceOrder = async () => {
+  const handleProceed = async () => {
     setError("");
     if (!customerName.trim())
       return setError(t("Enter your name", "உங்கள் பெயரை உள்ளிடவும்"));
@@ -88,13 +106,7 @@ export default function OrderDrawer({
         body: JSON.stringify({
           type: orderType.toLowerCase(),
           branchId: selectedBranchId,
-          paymentMethod,
-          customer: {
-            name: customerName,
-            phone,
-            address: deliveryAddress,
-            notes,
-          },
+          customer: { name: customerName, phone, address: deliveryAddress, notes },
           items: cart.map(({ item, quantity }) => ({ id: item.id, qty: quantity })),
         }),
       });
@@ -103,7 +115,40 @@ export default function OrderDrawer({
         setError(data.error || "Something went wrong");
         return;
       }
-      setPlacedOrder(data);
+      setPending({ orderId: data.orderId, total: data.total });
+    } catch {
+      setError(t("Network error, try again", "நெட்வொர்க் பிழை, மீண்டும் முயற்சிக்கவும்"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePay = async (outcome: "success" | "fail") => {
+    if (!pending) return;
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/payments/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: pending.orderId, method: payMethod, outcome }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Payment failed");
+        return;
+      }
+      if (outcome === "fail") {
+        setError(
+          t(
+            "Payment failed. Try again or choose another method.",
+            "பணம் செலுத்துதல் தோல்வி. மீண்டும் முயற்சிக்கவும்."
+          )
+        );
+        return;
+      }
+      setPlacedOrder(pending);
+      setPending(null);
       onClearCart();
     } catch {
       setError(t("Network error, try again", "நெட்வொர்க் பிழை, மீண்டும் முயற்சிக்கவும்"));
@@ -151,7 +196,11 @@ export default function OrderDrawer({
               </button>
             </div>
 
-            <div className="p-4 bg-[#FFF7DF] border-b border-stone-200 space-y-3">
+            <div
+              className={`p-4 bg-[#FFF7DF] border-b border-stone-200 space-y-3 ${
+                pending || placedOrder ? "pointer-events-none opacity-60" : ""
+              }`}
+            >
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -206,7 +255,7 @@ export default function OrderDrawer({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-                            {placedOrder ? (
+              {placedOrder ? (
                 <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
                   <CheckCircle2 className="w-16 h-16 text-emerald-600" />
                   <h4 className="font-display text-2xl font-bold text-[#1C1917]">
@@ -224,6 +273,47 @@ export default function OrderDrawer({
                   >
                     {t("Done", "முடிந்தது")}
                   </button>
+                </div>
+              ) : pending ? (
+                <div className="space-y-3">
+                  <button
+                    onClick={() => {
+                      setPending(null);
+                      setError("");
+                    }}
+                    className="flex items-center gap-1.5 text-xs font-bold text-[#991B1B] cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> {t("Back to bag", "பைக்கு திரும்பு")}
+                  </button>
+
+                  <div className="rounded-xl bg-amber-100 border border-amber-300 px-3 py-2 text-[11px] font-bold text-amber-900">
+                    DEMO MODE: no real money is charged
+                  </div>
+
+                  <h4 className="font-display text-lg font-bold">
+                    {t("Choose payment method", "பணம் செலுத்தும் முறையை தேர்ந்தெடுக்கவும்")}
+                  </h4>
+
+                  {PAY_METHODS.map((m) => {
+                    const Icon = m.icon;
+                    const active = payMethod === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPayMethod(m.id)}
+                        className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 text-left transition cursor-pointer ${
+                          active ? "border-[#C81010] bg-[#FFF7DF]" : "border-stone-200 bg-white"
+                        }`}
+                      >
+                        <Icon className={`w-5 h-5 ${active ? "text-[#C81010]" : "text-stone-500"}`} />
+                        <div>
+                          <p className="text-sm font-extrabold">{t(m.en, m.ta)}</p>
+                          <p className="text-[11px] text-stone-500">{m.sub}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               ) : cart.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
@@ -278,7 +368,8 @@ export default function OrderDrawer({
               )}
             </div>
 
-                        {cart.length > 0 && !placedOrder && (
+            {/* Footer: details + totals (before payment) */}
+            {cart.length > 0 && !pending && !placedOrder && (
               <div className="p-5 border-t border-stone-200 bg-[#FFF7DF] space-y-3 max-h-[60vh] overflow-y-auto">
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -307,25 +398,6 @@ export default function OrderDrawer({
                   className="w-full bg-white border-2 border-stone-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-[#C81010]"
                 />
 
-                <div className="grid grid-cols-2 gap-2">
-                  {(["cod", "online"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setPaymentMethod(m)}
-                      className={`py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
-                        paymentMethod === m
-                          ? "bg-[#C81010] text-[#FFDF00] border-[#C81010]"
-                          : "bg-white text-[#1C1917] border-stone-200"
-                      }`}
-                    >
-                      {m === "cod"
-                        ? t("Pay at Pickup / COD", "கடையில் / கையில் செலுத்து")
-                        : t("Pay Online", "ஆன்லைனில் செலுத்து")}
-                    </button>
-                  ))}
-                </div>
-
                 <div className="space-y-1 text-sm font-semibold text-[#57534E]">
                   <div className="flex justify-between">
                     <span>{t("Subtotal", "கூட்டுத்தொகை")}</span>
@@ -346,15 +418,46 @@ export default function OrderDrawer({
                 {error && <p className="text-xs font-bold text-red-600">{error}</p>}
 
                 <button
-                  onClick={handlePlaceOrder}
+                  onClick={handleProceed}
                   disabled={submitting}
                   className="w-full py-4 rounded-full bg-[#C81010] hover:bg-[#A30D0D] disabled:opacity-60 text-[#FFDF00] font-extrabold text-sm shadow-lg transition cursor-pointer"
                 >
                   {submitting ? (
                     <Loader2 className="w-4 h-4 animate-spin mx-auto" />
                   ) : (
-                    <>{t("Place Order", "ஆர்டர் செய்யவும்")} →</>
+                    <>{t("Proceed to Pay", "பணம் செலுத்த தொடரவும்")} ₹{total} →</>
                   )}
+                </button>
+              </div>
+            )}
+
+            {/* Footer: pay buttons (payment step) */}
+            {pending && !placedOrder && (
+              <div className="p-5 border-t border-stone-200 bg-[#FFF7DF] space-y-3">
+                <div className="flex items-center justify-between text-base font-extrabold">
+                  <span>{t("Total", "மொத்தம்")}</span>
+                  <span className="text-2xl text-[#C81010]">₹{pending.total}</span>
+                </div>
+
+                {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+
+                <button
+                  onClick={() => handlePay("success")}
+                  disabled={submitting}
+                  className="w-full py-4 rounded-full bg-[#C81010] hover:bg-[#A30D0D] disabled:opacity-60 text-[#FFDF00] font-extrabold text-sm shadow-lg transition cursor-pointer"
+                >
+                  {submitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin mx-auto" />
+                  ) : (
+                    <>{t("Pay", "செலுத்து")} ₹{pending.total}</>
+                  )}
+                </button>
+                <button
+                  onClick={() => handlePay("fail")}
+                  disabled={submitting}
+                  className="w-full text-[11px] font-bold text-stone-500 underline cursor-pointer"
+                >
+                  Demo: simulate failed payment
                 </button>
               </div>
             )}

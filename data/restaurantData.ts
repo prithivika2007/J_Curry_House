@@ -205,8 +205,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Fresh coastal crab slow-simmered in freshly ground black pepper, fennel, shallots, and homestyle spices.",
     descriptionTa:
       "மிளகு, சோம்பு, சின்ன வெங்காயம் மற்றும் வீட்டு மசாலாவுடன் மெதுவாக வேகவைக்கப்பட்ட சுவையான நண்டு மசாலா.",
-    image:
-      "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=900&q=80",
+    image: "/Crab kulambu.png",
     isSignature: true,
     isTodaySpecial: true,
     spiceLevel: "Spicy",
@@ -223,8 +222,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Juicy prawns tossed in rich onion-tomato masala infused with curry leaves and gingelly oil.",
     descriptionTa:
       "கறிவேப்பிலை மற்றும் நல்லெண்ணெய் மணத்துடன் தக்காளி-வெங்காய தொக்கில் வதக்கிய சுவையான இறால் தொக்கு.",
-    image:
-      "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=900&q=80",
+    image: "/Eral thokku.png",
     isSignature: true,
     isTodaySpecial: true,
     spiceLevel: "Spicy",
@@ -241,8 +239,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Golden-fried marinated prawns crackling with curry leaves, green chillies, and house spices.",
     descriptionTa:
       "மசாலாவில் ஊறவைத்து பொன்னிறமாக பொரிக்கப்பட்ட சுவையான இறால் 65.",
-    image:
-      "https://images.unsplash.com/photo-1625943553852-781c6dd46faa?auto=format&fit=crop&w=900&q=80",
+    image: "/Prawn 65.png",
     isSignature: true,
     spiceLevel: "Medium",
     isVeg: false,
@@ -258,8 +255,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Tender bone-in mutton cooked in authentic homestyle roasted coconut and coriander gravy.",
     descriptionTa:
       "வறுத்த தேங்காய் மற்றும் மல்லி மசாலாவில் வீட்டு சுவையில் சமைக்கப்பட்ட மட்டன் குழம்பு.",
-    image:
-      "https://images.unsplash.com/photo-1545247181-516773cae754?auto=format&fit=crop&w=900&q=80",
+    image: "/Mutton kulambu.png",
     isTodaySpecial: true,
     spiceLevel: "Spicy",
     isVeg: false,
@@ -273,8 +269,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 80,
     description: "Aromatic country-style chicken curry made with hand-ground spices.",
     descriptionTa: "கைகளில் அரைத்த மசாலாக்களுடன் மணமணக்கும் நாட்டு சுவை சிக்கன் குழம்பு.",
-    image:
-      "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=80",
+    image: "/chicken kulambu.png",
     spiceLevel: "Medium",
     isVeg: false,
   },
@@ -287,8 +282,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 70,
     description: "Tamarind-rich fish curry tempered with fenugreek, garlic, and shallots.",
     descriptionTa: "வெந்தயம், பூண்டு மற்றும் சின்ன வெங்காயம் தாளித்த சுவையான மீன் குழம்பு.",
-    image:
-      "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=900&q=80",
+    image: "/Fish Kulambu.png",
     spiceLevel: "Spicy",
     isVeg: false,
   },
@@ -301,8 +295,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 100,
     description: "Crisp outside and soft inside spiced minced chicken balls.",
     descriptionTa: "வெளியே மொறுமொறுப்பாகவும் உள்ளே மென்மையாகவும் இருக்கும் சிக்கன் கோலா உருண்டை.",
-    image:
-      "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=80",
+    image: "/Chicken kola urundai.png",
     isTodaySpecial: true,
     spiceLevel: "Medium",
     isVeg: false,
@@ -316,8 +309,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 50,
     description: "Marinated fish slice pan-seared with red chilli paste, turmeric, and lemon.",
     descriptionTa: "மிளகாய் மசாலா மற்றும் மஞ்சள் சேர்த்து தவாவில் வறுத்த சுவையான மீன் வறுவல்.",
-    image:
-      "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&w=900&q=80",
+    image: "/Fish fry.png",
     spiceLevel: "Spicy",
     isVeg: false,
   },
@@ -330,8 +322,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 190,
     description: "Slow-roasted dry mutton tossed with crushed black pepper and shallots.",
     descriptionTa: "இடித்த கருப்பு மிளகு மற்றும் சின்ன வெங்காயத்துடன் வறுத்த மட்டன் சுக்கா.",
-    image:
-      "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80",
+    image: "/mutton chukka.png",
     spiceLevel: "Spicy",
     isVeg: false,
   },
@@ -344,8 +335,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 120,
     description: "Rich spice blend roasted with whole spices and tender chicken.",
     descriptionTa: "செட்டிநாடு மசாலா சுவையில் தடித்த கிரேவியாக செய்யப்பட்ட சிக்கன் மசாலா.",
-    image:
-      "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=900&q=80",
+    image: "/chicken kulambu.png",
     spiceLevel: "Spicy",
     isVeg: false,
   },
@@ -358,8 +348,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 60,
     description: "Steamed spiced lentil dumplings simmered in tangy tamarind-coconut gravy.",
     descriptionTa: "புளி மற்றும் தேங்காய் குழம்பில் வேகவைத்த சுவையான பருப்பு உருண்டை குழம்பு.",
-    image:
-      "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=80",
+    image: "/urundai kulambu.png",
     isTodaySpecial: true,
     spiceLevel: "Medium",
     isVeg: true,
@@ -373,8 +362,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 30,
     description: "Tangy vathal gravy tempered with pure gingelly oil.",
     descriptionTa: "நல்லெண்ணெய் தாளித்த புளிப்பு மற்றும் காரம் கலந்த பாரம்பரிய வத்த குழம்பு.",
-    image:
-      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
+    image: "/vatha kulambu.png",
     spiceLevel: "Medium",
     isVeg: true,
   },
@@ -387,8 +375,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 30,
     description: "Fresh vegetables and dal simmered with roasted sambar spices.",
     descriptionTa: "காய்கறிகள் மற்றும் பருப்பு சேர்த்து வீட்டு சுவையில் தயாரித்த சாம்பார்.",
-    image:
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=900&q=80",
+    image: "/sambhar.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -401,8 +388,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 30,
     description: "Aromatic tomato-tamarind broth infused with crushed pepper and garlic.",
     descriptionTa: "மிளகு, பூண்டு மற்றும் சீரக மணத்துடன் கூடிய சூடான ரசம்.",
-    image:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80",
+    image: "/rasam.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -415,8 +401,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 60,
     description: "Mild coconut-based vegetable gravy ideal for tiffin and rice.",
     descriptionTa: "தேங்காய் மசாலாவில் சுவையாக தயாரிக்கப்பட்ட காய்கறி குருமா.",
-    image:
-      "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=80",
+    image: "/Kuruma.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -429,8 +414,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 30,
     description: "Fresh seasonal vegetable stir-fry tempered with mustard and coconut.",
     descriptionTa: "அன்றைய நாளுக்கான புதிய காய்கறி கூட்டு மற்றும் பொரியல்.",
-    image:
-      "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80",
+    image: "/Poriyal.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -445,8 +429,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Steamed rice with Chicken Kulambu, Fish Kulambu, Rasam, Poriyal, and sides.",
     descriptionTa:
       "சிக்கன் குழம்பு, மீன் குழம்பு, ரசம், பொரியல் மற்றும் பக்க உணவுகளுடன் முழுமையான அசைவ சாப்பாடு.",
-    image:
-      "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=80",
+    image: "/non veg meal.png",
     spiceLevel: "Medium",
     isVeg: false,
   },
@@ -461,8 +444,7 @@ export const MENU_ITEMS: MenuItem[] = [
       "Wholesome meal with Rice, Sambar, Vatha Kulambu, Rasam, Kootu, and Poriyal.",
     descriptionTa:
       "சாதம், சாம்பார், வத்த குழம்பு, ரசம், கூட்டு மற்றும் பொரியலுடன் சுவையான சைவ சாப்பாடு.",
-    image:
-      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=80",
+    image: "/Veg meals.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -475,8 +457,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 55,
     description: "Soft steamed multi-lentil idlies served with hot sambar and chutney.",
     descriptionTa: "பருப்பு சத்து நிறைந்த மென்மையான இட்லி, சாம்பார் மற்றும் சட்னியுடன்.",
-    image:
-      "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=900&q=80",
+    image: "/Protein idli.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
@@ -489,8 +470,7 @@ export const MENU_ITEMS: MenuItem[] = [
     directPrice: 65,
     description: "Aromatic rice cooked with ghee and whole spices.",
     descriptionTa: "நெய் மற்றும் மசாலா பொருட்களுடன் மணமணக்கும் நெய் சாதம் அல்லது குஸ்கா.",
-    image:
-      "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80",
+    image: "/plain rice.png",
     spiceLevel: "Mild",
     isVeg: true,
   },
