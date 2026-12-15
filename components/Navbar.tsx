@@ -165,6 +165,12 @@ export default function Navbar({ cartCount = 0, onOpenCart }: NavbarProps) {
           animate={{ opacity: 1, height: "auto" }}
           className="xl:hidden bg-[#991B1B] border-t border-[#FFDF00]/40 px-4 pt-3 pb-5 space-y-2"
         >
+          <Link
+  href="/track"
+  className="text-sm font-bold text-white hover:text-[#FFDF00] transition"
+>
+  {t("Track Order", "ஆர்டர் நிலை")}
+</Link>
           {navLinks.map((link) => (
             <Link
               key={link.href}

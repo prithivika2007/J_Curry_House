@@ -8,6 +8,7 @@ import MenuSection from "@/components/MenuSection";
 import OffersCommunitySection from "@/components/OffersCommunitySection";
 import BranchesSection from "@/components/BranchesSection";
 import OrderDrawer, { CartItem } from "@/components/OrderDrawer";
+import FloatingOrderTracker from "@/components/FloatingOrderTracker";
 import Footer from "@/components/Footer";
 import { BRANCHES, MenuItem } from "@/data/restaurantData";
 
@@ -61,6 +62,7 @@ export default function HomePage() {
       <BranchesSection onSelectBranchForOrder={handleSelectBranchForOrder} />
 
       <Footer />
+      <FloatingOrderTracker />
 
       <OrderDrawer
         isOpen={isCartOpen}

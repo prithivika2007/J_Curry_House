@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+
 import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   X,
   Plus,
@@ -57,6 +59,7 @@ export default function OrderDrawer({
   onClearCart,
 }: OrderDrawerProps) {
   const { lang, t } = useLanguage();
+  const router = useRouter();
   const taClass = lang === "ta" ? "font-tamil" : "";
 
   const [orderType, setOrderType] = useState<"Takeaway" | "Delivery">("Takeaway");
@@ -146,6 +149,9 @@ export default function OrderDrawer({
           )
         );
         return;
+      }
+      if (typeof window !== "undefined") {
+        localStorage.setItem("jch_active_order", pending.orderId);
       }
       setPlacedOrder(pending);
       setPending(null);
@@ -267,12 +273,24 @@ export default function OrderDrawer({
                   <p className="text-sm text-[#57534E] max-w-xs">
                     {t(selectedBranch.name, selectedBranch.nameTa)} · ₹{placedOrder.total}
                   </p>
-                  <button
-                    onClick={handleClose}
-                    className="mt-3 px-6 py-3 rounded-full bg-[#C81010] text-[#FFDF00] font-extrabold text-sm cursor-pointer"
-                  >
-                    {t("Done", "முடிந்தது")}
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
+                    <button
+                      onClick={() => {
+                        const id = placedOrder.orderId;
+                        handleClose();
+                        router.push(`/track?orderId=${encodeURIComponent(id)}`);
+                      }}
+                      className="px-6 py-3 rounded-full bg-[#C81010] text-[#FFDF00] font-extrabold text-sm cursor-pointer shadow-md"
+                    >
+                      {t("Track Live Order", "நேரடி ஆர்டரை கண்காணிக்க")}
+                    </button>
+                    <button
+                      onClick={handleClose}
+                      className="px-5 py-3 rounded-full bg-stone-200 text-stone-800 font-bold text-sm cursor-pointer"
+                    >
+                      {t("Done", "முடிந்தது")}
+                    </button>
+                  </div>
                 </div>
               ) : pending ? (
                 <div className="space-y-3">
