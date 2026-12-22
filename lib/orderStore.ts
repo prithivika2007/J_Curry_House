@@ -1,46 +1,95 @@
-import { promises as fs } from "fs";
-import path from "path";
+import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 import type { Order, OrderStatus, PayMethod, PaymentStatus } from "@/types/order";
 
-const DIR = path.join(process.cwd(), ".data");
-const FILE = path.join(DIR, "orders.json");
+type Row = {
+  id: string;
+  created_at: string;
+  status: OrderStatus;
+  type: Order["type"];
+  branch_id: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_address: string | null;
+  customer_notes: string | null;
+  items: Order["items"];
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  payment_status: PaymentStatus;
+  payment_method: PayMethod | null;
+  payment_ref: string | null;
+};
 
-async function readAll(): Promise<Order[]> {
-  try {
-    return JSON.parse(await fs.readFile(FILE, "utf8"));
-  } catch {
-    return [];
-  }
-}
-
-async function writeAll(orders: Order[]) {
-  await fs.mkdir(DIR, { recursive: true });
-  await fs.writeFile(FILE, JSON.stringify(orders, null, 2));
-}
+const fromRow = (r: Row): Order => ({
+  id: r.id,
+  createdAt: r.created_at,
+  status: r.status,
+  type: r.type,
+  branchId: r.branch_id,
+  customer: {
+    name: r.customer_name,
+    phone: r.customer_phone,
+    address: r.customer_address ?? undefined,
+    notes: r.customer_notes ?? undefined,
+  },
+  items: r.items,
+  subtotal: r.subtotal,
+  deliveryFee: r.delivery_fee,
+  total: r.total,
+  paymentStatus: r.payment_status,
+  paymentMethod: r.payment_method ?? undefined,
+  paymentRef: r.payment_ref ?? undefined,
+});
 
 export async function listOrders() {
-  const all = await readAll();
-  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as Row[]).map(fromRow);
 }
 
 export async function getOrder(id: string) {
-  return (await readAll()).find((o) => o.id === id) ?? null;
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? fromRow(data as Row) : null;
 }
 
-export async function createOrder(order: Order) {
-  const all = await readAll();
-  all.push(order);
-  await writeAll(all);
-  return order;
+export async function createOrder(o: Order) {
+  const { error } = await db.from("orders").insert({
+    id: o.id,
+    created_at: o.createdAt,
+    status: o.status,
+    type: o.type,
+    branch_id: o.branchId,
+    customer_name: o.customer.name,
+    customer_phone: o.customer.phone,
+    customer_address: o.customer.address ?? null,
+    customer_notes: o.customer.notes ?? null,
+    items: o.items,
+    subtotal: o.subtotal,
+    delivery_fee: o.deliveryFee,
+    total: o.total,
+    payment_status: o.paymentStatus,
+  });
+  if (error) throw error;
+  return o;
 }
 
 export async function updateOrderStatus(id: string, status: OrderStatus) {
-  const all = await readAll();
-  const order = all.find((o) => o.id === id);
-  if (!order) return null;
-  order.status = status;
-  await writeAll(all);
-  return order;
+  const { data, error } = await db
+    .from("orders")
+    .update({ status })
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+  if (error) throw error;
+  return data ? fromRow(data as Row) : null;
 }
 
 export async function setPaymentResult(
@@ -49,12 +98,16 @@ export async function setPaymentResult(
   method: PayMethod,
   ref?: string
 ) {
-  const all = await readAll();
-  const order = all.find((o) => o.id === id);
-  if (!order) return null;
-  order.paymentStatus = result;
-  order.paymentMethod = method;
-  if (ref) order.paymentRef = ref;
-  await writeAll(all);
-  return order;
+  const { data, error } = await db
+    .from("orders")
+    .update({
+      payment_status: result,
+      payment_method: method,
+      ...(ref ? { payment_ref: ref } : {}),
+    })
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+  if (error) throw error;
+  return data ? fromRow(data as Row) : null;
 }

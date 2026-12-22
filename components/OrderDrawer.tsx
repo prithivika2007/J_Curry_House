@@ -5,6 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  findNearestBranch,
+  geocodeLocation,
+  searchLocationSuggestions,
+  type LocationSuggestion,
+} from "@/lib/branchDistance";
+import {
   X,
   Plus,
   Minus,
@@ -20,6 +26,8 @@ import {
   Landmark,
   Wallet,
   ArrowLeft,
+  LocateFixed,
+  Search,
   type LucideIcon,
 } from "lucide-react";
 import { BRANCHES, MenuItem } from "@/data/restaurantData";
@@ -67,6 +75,37 @@ export default function OrderDrawer({
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [locating, setLocating] = useState(false);
+const [locationMsg, setLocationMsg] = useState("");
+const [locationInput, setLocationInput] = useState("");
+const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
+const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+React.useEffect(() => {
+  const trimmed = locationInput.trim();
+  if (trimmed.length < 2) {
+    setSuggestions([]);
+    return;
+  }
+
+  let cancelled = false;
+  const timer = setTimeout(async () => {
+    setLoadingSuggestions(true);
+    try {
+      const results = await searchLocationSuggestions(trimmed);
+      if (!cancelled) setSuggestions(results);
+    } catch {
+      if (!cancelled) setSuggestions([]);
+    } finally {
+      if (!cancelled) setLoadingSuggestions(false);
+    }
+  }, 450);
+
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}, [locationInput]);
+const [branchDistances, setBranchDistances] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   // order created, waiting for payment
@@ -125,6 +164,165 @@ export default function OrderDrawer({
       setSubmitting(false);
     }
   };
+  const applyCoordinates = (latitude: number, longitude: number, labelPrefix?: string) => {
+  const { nearest, all } = findNearestBranch(latitude, longitude);
+  const distMap: Record<string, number> = {};
+  all.forEach((b) => {
+    distMap[b.id] = b.distanceKm;
+  });
+
+  setBranchDistances(distMap);
+  onSelectBranch(nearest.id);
+
+  const matched = BRANCHES.find((b) => b.id === nearest.id);
+  if (matched) {
+    const prefix = labelPrefix ? `${labelPrefix} — ` : "";
+    setLocationMsg(
+      `${prefix}${t("Nearest branch:", "அருகிலுள்ள கிளை:")} ${t(
+        matched.name,
+        matched.nameTa
+      )} (${nearest.distanceKm} km)`
+    );
+  }
+};
+const handleSearchLocation = async () => {
+  setError("");
+  setLocationMsg("");
+  if (!locationInput.trim()) {
+    setLocationMsg(
+      t("Enter an area or landmark in Trichy", "திருச்சியில் உள்ள பகுதி அல்லது அடையாளத்தை உள்ளிடவும்")
+    );
+    return;
+  }
+
+  setLocating(true);
+  try {
+    const result = await geocodeLocation(locationInput);
+    if (!result) {
+      setLocationMsg(
+        t(
+          "Could not find that area. Try a nearby landmark or pick your branch below.",
+          "அந்த இடம் கிடைக்கவில்லை. அருகிலுள்ள அடையாளத்தை முயற்சிக்கவும் அல்லது கிளையை தேர்ந்தெடுக்கவும்."
+        )
+      );
+      return;
+    }
+    applyCoordinates(result.lat, result.lng, locationInput.trim());
+  } catch {
+    setLocationMsg(
+      t("Network error while searching location", "இருப்பிடத்தை தேடுவதில் நெட்வொர்க் பிழை")
+    );
+  } finally {
+    setLocating(false);
+  }
+};
+  const handleFindNearestBranch = () => {
+  setError("");
+  setLocationMsg("");
+
+  if (!("geolocation" in navigator)) {
+    setLocationMsg(
+      t(
+        "Location is not supported on this browser. Please select your branch manually.",
+        "இந்த உலாவியில் இருப்பிட சேவை இல்லை. கிளையை கைமுறையாக தேர்ந்தெடுக்கவும்."
+      )
+    );
+    return;
+  }
+
+  const applyCoordinates = (latitude: number, longitude: number, labelPrefix?: string) => {
+  const { nearest, all } = findNearestBranch(latitude, longitude);
+  const distMap: Record<string, number> = {};
+  all.forEach((b) => {
+    distMap[b.id] = b.distanceKm;
+  });
+
+  
+
+  setBranchDistances(distMap);
+  onSelectBranch(nearest.id);
+
+  const matched = BRANCHES.find((b) => b.id === nearest.id);
+  if (matched) {
+    const prefix = labelPrefix ? `${labelPrefix} — ` : "";
+    setLocationMsg(
+      `${prefix}${t("Nearest branch:", "அருகிலுள்ள கிளை:")} ${t(
+        matched.name,
+        matched.nameTa
+      )} (${nearest.distanceKm} km)`
+    );
+  }
+};
+
+const handleSearchLocation = async () => {
+  setError("");
+  setLocationMsg("");
+  if (!locationInput.trim()) {
+    setLocationMsg(
+      t("Enter an area or landmark in Trichy", "திருச்சியில் உள்ள பகுதி அல்லது அடையாளத்தை உள்ளிடவும்")
+    );
+    return;
+  }
+
+  setLocating(true);
+  try {
+    const result = await geocodeLocation(locationInput);
+    if (!result) {
+      setLocationMsg(
+        t(
+          "Could not find that area. Try a nearby landmark or pick your branch below.",
+          "அந்த இடம் கிடைக்கவில்லை. அருகிலுள்ள அடையாளத்தை முயற்சிக்கவும் அல்லது கிளையை தேர்ந்தெடுக்கவும்."
+        )
+      );
+      return;
+    }
+    applyCoordinates(result.lat, result.lng, locationInput.trim());
+  } catch {
+    setLocationMsg(
+      t("Network error while searching location", "இருப்பிடத்தை தேடுவதில் நெட்வொர்க் பிழை")
+    );
+  } finally {
+    setLocating(false);
+  }
+};
+
+  setLocating(true);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const { nearest, all } = findNearestBranch(latitude, longitude);
+
+      const distMap: Record<string, number> = {};
+      all.forEach((b) => {
+        distMap[b.id] = b.distanceKm;
+      });
+
+      setBranchDistances(distMap);
+      onSelectBranch(nearest.id);
+
+      const matched = BRANCHES.find((b) => b.id === nearest.id);
+      if (matched) {
+        setLocationMsg(
+          `${t("Nearest branch selected:", "அருகிலுள்ள கிளை தேர்ந்தெடுக்கப்பட்டது:")} ${t(
+            matched.name,
+            matched.nameTa
+          )} (${nearest.distanceKm} km)`
+        );
+      }
+      setLocating(false);
+    },
+    () => {
+      setLocating(false);
+      setLocationMsg(
+        t(
+          "Could not access location. Please select your branch manually below.",
+          "இருப்பிடத்தை அணுக முடியவில்லை. கீழே உள்ள கிளையை கைமுறையாக தேர்ந்தெடுக்கவும்."
+        )
+      );
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+};
 
   const handlePay = async (outcome: "success" | "fail") => {
     if (!pending) return;
@@ -232,22 +430,121 @@ export default function OrderDrawer({
                 </button>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-extrabold uppercase tracking-wider text-[#991B1B] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" /> {t("Select Branch", "கிளையை தேர்ந்தெடுக்கவும்")}
-                </label>
-                <select
-                  value={selectedBranchId}
-                  onChange={(e) => onSelectBranch(e.target.value)}
-                  className="w-full bg-white border-2 border-[#FDE047] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#C81010]"
-                >
-                  {BRANCHES.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {t(b.name, b.nameTa)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <div className="space-y-2">
+  <div className="flex items-center justify-between gap-2">
+    <label className="text-xs font-extrabold uppercase tracking-wider text-[#991B1B] flex items-center gap-1.5">
+      <MapPin className="w-3.5 h-3.5" /> {t("Select Branch", "கிளையை தேர்ந்தெடுக்கவும்")}
+    </label>
+
+    <button
+      type="button"
+      onClick={handleFindNearestBranch}
+      disabled={locating}
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#C81010] hover:bg-[#A30D0D] text-[#FFDF00] text-[11px] font-extrabold cursor-pointer disabled:opacity-60 transition"
+    >
+      {locating ? (
+        <Loader2 className="w-3 h-3 animate-spin" />
+      ) : (
+        <LocateFixed className="w-3 h-3" />
+      )}
+      {locating
+        ? t("Finding...", "தேடுகிறது...")
+        : t("Use my location", "என் இருப்பிடம்")}
+    </button>
+  </div>
+
+  <p className="text-[11px] font-semibold text-[#57534E]">
+    {t(
+      "Tap 'Use my location' or enter your area below to pick from suggestions and find the nearest branch.",
+      "அருகிலுள்ள கிளையை அறிய 'என் இருப்பிடம்' அழுத்தவும் அல்லது கீழே பகுதியை உள்ளிட்டு பரிந்துரையை தேர்ந்தெடுக்கவும்."
+    )}
+  </p>
+
+  {/* Enter location + dropdown suggestions */}
+  <div className="relative">
+    <div className="flex gap-1.5">
+      <input
+        type="text"
+        value={locationInput}
+        onChange={(e) => setLocationInput(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            setSuggestions([]);
+            handleSearchLocation();
+          }
+        }}
+        placeholder={t(
+          "Enter your area (e.g. Srirangam, Woraiyur)...",
+          "உங்கள் பகுதியை உள்ளிடவும்..."
+        )}
+        className="flex-1 bg-white border-2 border-stone-200 rounded-xl px-3 py-2 text-xs text-[#1C1917] placeholder:text-stone-400 outline-none focus:border-[#C81010]"
+      />
+      <button
+        type="button"
+        onClick={() => {
+          setSuggestions([]);
+          handleSearchLocation();
+        }}
+        disabled={locating}
+        className="px-3 py-2 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+      >
+        {loadingSuggestions ? "..." : t("Find", "தேடு")}
+      </button>
+    </div>
+
+    {suggestions.length > 0 && (
+      <div className="mt-1 bg-white border-2 border-[#FDE047] rounded-xl shadow-lg max-h-44 overflow-y-auto divide-y divide-stone-100">
+        {suggestions.map((place, idx) => (
+          <button
+            key={`${place.lat}-${place.lng}-${idx}`}
+            type="button"
+            onClick={() => {
+              const shortLabel = place.displayName.split(",")[0]?.trim() || locationInput;
+              setLocationInput(shortLabel);
+              setSuggestions([]);
+              applyCoordinates(place.lat, place.lng, shortLabel);
+            }}
+            className="w-full text-left px-3 py-2 text-xs hover:bg-[#FFF7DF] transition cursor-pointer"
+          >
+            <p className="font-bold text-[#1C1917] line-clamp-1">
+              {place.displayName.split(",")[0]}
+            </p>
+            <p className="text-[10px] text-stone-500 line-clamp-1">
+              {place.displayName}
+            </p>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  {/* Manual branch dropdown */}
+  <select
+    value={selectedBranchId}
+    onChange={(e) => {
+      onSelectBranch(e.target.value);
+      setLocationMsg("");
+    }}
+    className="w-full bg-white border-2 border-[#FDE047] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1C1917] outline-none focus:border-[#C81010]"
+  >
+    {BRANCHES.map((b) => {
+      const km = branchDistances[b.id];
+      return (
+        <option key={b.id} value={b.id}>
+          {t(b.name, b.nameTa)}
+          {km !== undefined ? ` (${km} km)` : ""}
+        </option>
+      );
+    })}
+  </select>
+
+  {locationMsg && (
+    <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+      {locationMsg}
+    </p>
+  )}
+</div>
 
               {orderType === "Delivery" && (
                 <input
@@ -485,3 +782,4 @@ export default function OrderDrawer({
     </AnimatePresence>
   );
 }
+
