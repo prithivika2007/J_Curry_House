@@ -3,7 +3,8 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Flame, Plus, Sparkles, Leaf } from "lucide-react";
-import { MENU_ITEMS, MenuItem } from "@/data/restaurantData";
+import type { MenuItem } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface MenuSectionProps {
@@ -22,6 +23,7 @@ const CATEGORY_LIST = [
 ] as const;
 
 export default function MenuSection({ onAddToCart }: MenuSectionProps) {
+    const { MENU_ITEMS } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
   const [selectedCategory, setSelectedCategory] = useState<string>("All");

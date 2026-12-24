@@ -243,7 +243,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isSignature: true,
     spiceLevel: "Medium",
     isVeg: false,
-  },
+  },  
   {
     id: "mutton-kulambu",
     name: "Traditional Mutton Kulambu",

@@ -10,9 +10,11 @@ import BranchesSection from "@/components/BranchesSection";
 import OrderDrawer, { CartItem } from "@/components/OrderDrawer";
 import FloatingOrderTracker from "@/components/FloatingOrderTracker";
 import Footer from "@/components/Footer";
-import { BRANCHES, MenuItem } from "@/data/restaurantData";
+import type { MenuItem } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 
 export default function HomePage() {
+  const { BRANCHES } = useContent();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedBranchId, setSelectedBranchId] = useState<string>(BRANCHES[0].id);

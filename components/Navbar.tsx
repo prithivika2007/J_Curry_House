@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShoppingBag, Menu, X } from "lucide-react";
-import { BRAND_INFO } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface NavbarProps {
@@ -14,6 +14,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ cartCount = 0, onOpenCart }: NavbarProps) {
+  const { BRAND_INFO } = useContent();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();

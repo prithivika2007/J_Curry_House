@@ -3,10 +3,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MessageCircle, Clock, Percent, CheckCircle2, ExternalLink } from "lucide-react";
-import { BRAND_INFO } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function OffersCommunitySection() {
+  const { BRAND_INFO } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

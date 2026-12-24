@@ -3,7 +3,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Flame, Plus, Award } from "lucide-react";
-import { MENU_ITEMS, MenuItem } from "@/data/restaurantData";
+import type { MenuItem } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface SignatureSectionProps {
@@ -11,6 +12,7 @@ interface SignatureSectionProps {
 }
 
 export default function SignatureSection({ onAddToCart }: SignatureSectionProps) {
+    const { MENU_ITEMS } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
   const signatures = MENU_ITEMS.filter((item) => item.isSignature);

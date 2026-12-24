@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Clock, Navigation, ShoppingBag } from "lucide-react";
-import { BRANCHES, BRAND_INFO } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface BranchesSectionProps {
@@ -11,6 +11,7 @@ interface BranchesSectionProps {
 }
 
 export default function BranchesSection({ onSelectBranchForOrder }: BranchesSectionProps) {
+  const { BRANCHES, BRAND_INFO } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

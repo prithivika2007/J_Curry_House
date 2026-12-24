@@ -5,10 +5,11 @@ import { motion } from "framer-motion";
 import { Utensils, Calendar, Users, CheckCircle2, Sparkles } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { BRANCHES, CATERING_PACKAGES } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function CateringPage() {
+  const { CATERING_PACKAGES, BRANCHES } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

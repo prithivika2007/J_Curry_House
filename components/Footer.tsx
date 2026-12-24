@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { BRAND_INFO } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
+  const { BRAND_INFO } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

@@ -5,10 +5,11 @@ import { motion } from "framer-motion";
 import { Leaf, MessageCircle, CheckCircle2, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { BRAND_INFO, SEASONAL_FRUITS } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function SeasonalFruitsPage() {
+  const { SEASONAL_FRUITS, BRAND_INFO } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
   const [reservedFruit, setReservedFruit] = useState<string | null>(null);

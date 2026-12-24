@@ -30,8 +30,8 @@ import {
   Search,
   type LucideIcon,
 } from "lucide-react";
-import { BRANCHES, MenuItem } from "@/data/restaurantData";
-import { ORDER_CONFIG } from "@/data/orderConfig";
+import type { MenuItem } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { PayMethod } from "@/types/order";
 
@@ -66,6 +66,7 @@ export default function OrderDrawer({
   onUpdateQty,
   onClearCart,
 }: OrderDrawerProps) {
+    const { BRANCHES, ORDER_SETTINGS } = useContent();
   const { lang, t } = useLanguage();
   const router = useRouter();
   const taClass = lang === "ta" ? "font-tamil" : "";
@@ -116,8 +117,8 @@ const [branchDistances, setBranchDistances] = useState<Record<string, number>>({
 
   const subtotal = cart.reduce((sum, entry) => sum + entry.item.directPrice * entry.quantity, 0);
   const deliveryFee =
-    orderType === "Delivery" && subtotal < ORDER_CONFIG.delivery.freeAbove
-      ? ORDER_CONFIG.delivery.fee
+    orderType === "Delivery" && subtotal < ORDER_SETTINGS.freeDeliveryAbove
+      ? ORDER_SETTINGS.deliveryFee
       : 0;
   const total = subtotal + deliveryFee;
   const selectedBranch = BRANCHES.find((b) => b.id === selectedBranchId) || BRANCHES[0];
@@ -137,8 +138,8 @@ const [branchDistances, setBranchDistances] = useState<Record<string, number>>({
       return setError(t("Enter a valid 10-digit phone number", "சரியான 10 இலக்க தொலைபேசி எண்ணை உள்ளிடவும்"));
     if (orderType === "Delivery" && !deliveryAddress.trim())
       return setError(t("Enter delivery address", "டெலிவரி முகவரியை உள்ளிடவும்"));
-    if (subtotal < ORDER_CONFIG.minOrderValue)
-      return setError(`${t("Minimum order is", "குறைந்தபட்ச ஆர்டர்")} ₹${ORDER_CONFIG.minOrderValue}`);
+    if (subtotal < ORDER_SETTINGS.minOrderValue)
+      return setError(`${t("Minimum order is", "குறைந்தபட்ச ஆர்டர்")} ₹${ORDER_SETTINGS.minOrderValue}`);
 
     setSubmitting(true);
     try {

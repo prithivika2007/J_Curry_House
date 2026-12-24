@@ -14,7 +14,7 @@ import {
   ArrowLeft,
   XCircle,
 } from "lucide-react";
-import { BRANCHES } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { OrderStatus, OrderType } from "@/types/order";
 
@@ -126,6 +126,7 @@ function getStepIndex(status: OrderStatus, type: OrderType): number {
 }
 
 function TrackerContent() {
+  const { BRANCHES } = useContent();
   const searchParams = useSearchParams();
   const initialId = searchParams.get("orderId") || "";
   const { lang, t } = useLanguage();
@@ -358,9 +359,9 @@ function TrackerContent() {
 
               <div className="text-right">
                 <p className="text-xl font-extrabold text-[#C81010]">₹{order.total}</p>
-                {branch?.phone && (
+                {branch?.phones && (
                   <a
-                    href={`tel:${branch.phone}`}
+                    href={`tel:${branch.phones}`}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#991B1B] underline mt-1"
                   >
                     <Phone className="w-3.5 h-3.5" />

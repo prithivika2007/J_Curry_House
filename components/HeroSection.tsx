@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, Flame, UtensilsCrossed } from "lucide-react";
-import { BRAND_INFO } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface HeroSectionProps {
@@ -11,6 +11,7 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ onOrderNow }: HeroSectionProps) {
+  const { BRAND_INFO } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { ORDER_CONFIG as C } from "@/data/orderConfig";
+import { getOrderSettings } from "@/lib/content";
 import { findItem } from "@/lib/catalog";
 import { createOrder } from "@/lib/orderStore";
 import type { Order } from "@/types/order";
@@ -16,6 +16,11 @@ export async function POST(req: Request) {
     return fail("Invalid request");
   }
 
+  const S = await getOrderSettings();
+  if (!S.acceptingOrders) {
+    return fail("Sorry, we are not taking online orders right now", 403);
+  }
+
   const { type, branchId, customer, items } = body;
 
   if (type !== "takeaway" && type !== "delivery") return fail("Invalid order type");
@@ -28,17 +33,18 @@ export async function POST(req: Request) {
   let subtotal = 0;
   const lines = [];
   for (const line of items) {
-    const found = findItem(line.id);
+    const found = await findItem(line.id);
     if (!found) return fail(`Item not found: ${line.id}`);
+    if (!found.available) return fail(`${found.name} is currently unavailable`);
     const qty = Math.min(Math.max(parseInt(line.qty) || 1, 1), 50);
     lines.push({ id: found.id, name: found.name, unitPrice: found.price, qty });
     subtotal += found.price * qty;
   }
 
-  if (subtotal < C.minOrderValue) return fail(`Minimum order is ₹${C.minOrderValue}`);
+  if (subtotal < S.minOrderValue) return fail(`Minimum order is ₹${S.minOrderValue}`);
 
   const deliveryFee =
-    type === "delivery" && subtotal < C.delivery.freeAbove ? C.delivery.fee : 0;
+    type === "delivery" && subtotal < S.freeDeliveryAbove ? S.deliveryFee : 0;
   const total = subtotal + deliveryFee;
 
   const order: Order = {

@@ -6,10 +6,11 @@ import { motion } from "framer-motion";
 import { Percent, MessageCircle, CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { DISCOUNT_OFFERS } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function DiscountsPage() {
+  const { DISCOUNT_OFFERS } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 

@@ -5,10 +5,11 @@ import { motion } from "framer-motion";
 import { Briefcase, Clock, CheckCircle2, Leaf, Flame, Truck, Store } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { BRANCHES, LUNCH_BOX_PLANS } from "@/data/restaurantData";
+import { useContent } from "@/context/ContentContext";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function LunchBoxPage() {
+  const { LUNCH_BOX_PLANS, BRANCHES } = useContent();
   const { lang, t } = useLanguage();
   const taClass = lang === "ta" ? "font-tamil" : "";
 
